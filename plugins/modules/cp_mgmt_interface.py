@@ -160,6 +160,38 @@ options:
         description:
           - Apply changes ignoring errors. You won't be able to publish such a changes. If ignore-warnings flag was omitted - warnings will also be ignored.
         type: bool
+      member_override_network_access_settings:
+        description:
+          - Enable cluster member to override advanced network configuration settings.<br>Supported for Security Gateways with Geo Mode enabled.
+            For clusters in AWS Availability Zones, per-member configuration may be required.<br>Default value is false.
+          - Available from R82.20 JHF management version.
+        type: bool
+        version_added: "7.1.0"
+      override_network_access_settings:
+        description:
+          - Override advanced network configuration settings.
+          - Available from R82.20 JHF management version.
+        type: dict
+        version_added: "7.1.0"
+        suboptions:
+          next_hop_mode:
+            description:
+              - Next hop selection method for IPv4 traffic.<br>When set to 'custom' custom-next-hop-ipv4-address must be configured.<br>Default value is auto.
+            type: str
+            choices: ['automatic', 'none', 'custom']
+          custom_next_hop_ipv4_address:
+            description:
+              - Custom next hop IPv4 address. Available only when next-hop-mode is 'custom'.
+            type: str
+          next_hop_mode_ipv6:
+            description:
+              - Next hop selection method for IPv6 traffic.<br>When set to 'custom' custom-next-hop-ipv6-address must be configured.<br>Default value is auto.
+            type: str
+            choices: ['automatic', 'none', 'custom']
+          custom_next_hop_ipv6_address:
+            description:
+              - Custom next hop IPv6 address. Available only when next-hop-mode-ipv6 is 'custom'.
+            type: str
   cluster_network_type:
     description:
       - Cluster interface type.
@@ -197,11 +229,88 @@ options:
     description:
       - When Private is selected as the Cluster interface type, cluster can monitor or not monitor the interface.
     type: bool
+  network_access_settings:
+    description:
+      - Advanced network configuration settings.
+      - Available from R82.20 JHF management version.
+    type: dict
+    version_added: "7.1.0"
+    suboptions:
+      assigned_circuits:
+        description:
+          - List of assigned circuit objects identified by name or UID.<br>Default value is 'All Circuits'.
+        type: list
+        elements: str
+      static_nat_ipv4_address:
+        description:
+          - Static NAT IPv4 address.
+        type: str
+      static_nat_ipv6_address:
+        description:
+          - Static NAT IPv6 address.
+        type: str
+      next_hop_mode:
+        description:
+          - Next hop selection method for IPv4 traffic.<br>When set to 'custom' custom-next-hop-ipv4-address must be configured.<br>Default value is auto.
+        type: str
+        choices: ['automatic', 'none', 'custom']
+      custom_next_hop_ipv4_address:
+        description:
+          - Custom next hop IPv4 address. Available only when next-hop-mode is 'custom'.
+        type: str
+      next_hop_mode_ipv6:
+        description:
+          - Next hop selection method for IPv6 traffic.<br>When set to 'custom' custom-next-hop-ipv6-address must be configured.<br>Default value is auto.
+        type: str
+        choices: ['automatic', 'none', 'custom']
+      custom_next_hop_ipv6_address:
+        description:
+          - Custom next hop IPv6 address. Available only when next-hop-mode-ipv6 is 'custom'.
+        type: str
   network_interface_type:
     description:
       - Network Interface Type.
     type: str
     choices: ['alias', 'bond', 'bridge', 'bridge member', 'ethernet', 'loopback', '6 in 4 tunnel', 'pppoe', 'vpn tunnel', 'vlan']
+  sdwan_interface_settings:
+    description:
+      - SD-WAN interface configuration settings.
+      - Available from R82.20 JHF management version.
+    type: dict
+    version_added: "7.1.0"
+    suboptions:
+      download_bandwidth:
+        description:
+          - Download bandwidth in Mbps. Valid values are 1-1000000.
+        type: int
+      enable_download_bandwidth:
+        description:
+          - Enable download bandwidth limit.<br>Default value is false.
+        type: bool
+      enable_qos_download:
+        description:
+          - Enable QoS for download traffic.<br>Default value is false.
+        type: bool
+      enable_qos_upload:
+        description:
+          - Enable QoS for upload traffic.<br>Default value is false.
+        type: bool
+      enable_symmetric_return:
+        description:
+          - Enable symmetric return routing.<br>Default value is true.
+        type: bool
+      enable_upload_bandwidth:
+        description:
+          - Enable upload bandwidth limit.<br>Default value is false.
+        type: bool
+      upload_bandwidth:
+        description:
+          - Upload bandwidth in Mbps. Valid values are 1-1000000.
+        type: int
+      wan_link:
+        description:
+          - WAN link object identified by name or UID.
+        type: str
   security_zone_settings:
     description:
       - Security Zone Settings.
@@ -392,7 +501,14 @@ def main():
             comments=dict(type='str'),
             details_level=dict(type='str', choices=['uid', 'standard', 'full']),
             ignore_warnings=dict(type='bool'),
-            ignore_errors=dict(type='bool')
+            ignore_errors=dict(type='bool'),
+            member_override_network_access_settings=dict(type='bool'),
+            override_network_access_settings=dict(type='dict', options=dict(
+                next_hop_mode=dict(type='str', choices=['automatic', 'none', 'custom']),
+                custom_next_hop_ipv4_address=dict(type='str'),
+                next_hop_mode_ipv6=dict(type='str', choices=['automatic', 'none', 'custom']),
+                custom_next_hop_ipv6_address=dict(type='str')
+            ))
         )),
         cluster_network_type=dict(type='str', choices=['cluster', 'sync', 'cluster + sync', 'private']),
         dynamic_ip=dict(type='bool'),
@@ -403,8 +519,27 @@ def main():
         ipv6_mask_length=dict(type='int'),
         ipv6_network_mask=dict(type='str'),
         monitored_by_cluster=dict(type='bool'),
+        network_access_settings=dict(type='dict', options=dict(
+            assigned_circuits=dict(type='list', elements='str'),
+            static_nat_ipv4_address=dict(type='str'),
+            static_nat_ipv6_address=dict(type='str'),
+            next_hop_mode=dict(type='str', choices=['automatic', 'none', 'custom']),
+            custom_next_hop_ipv4_address=dict(type='str'),
+            next_hop_mode_ipv6=dict(type='str', choices=['automatic', 'none', 'custom']),
+            custom_next_hop_ipv6_address=dict(type='str')
+        )),
         network_interface_type=dict(type='str', choices=['alias', 'bond', 'bridge', 'bridge member',
                                                          'ethernet', 'loopback', '6 in 4 tunnel', 'pppoe', 'vpn tunnel', 'vlan']),
+        sdwan_interface_settings=dict(type='dict', options=dict(
+            download_bandwidth=dict(type='int'),
+            enable_download_bandwidth=dict(type='bool'),
+            enable_qos_download=dict(type='bool'),
+            enable_qos_upload=dict(type='bool'),
+            enable_symmetric_return=dict(type='bool'),
+            enable_upload_bandwidth=dict(type='bool'),
+            upload_bandwidth=dict(type='int'),
+            wan_link=dict(type='str')
+        )),
         security_zone_settings=dict(type='dict', options=dict(
             auto_calculated=dict(type='bool'),
             specific_zone=dict(type='str'),

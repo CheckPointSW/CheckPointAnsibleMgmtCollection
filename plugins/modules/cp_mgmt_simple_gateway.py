@@ -77,6 +77,12 @@ options:
       - Enable HTTPS Inspection after defining an outbound inspection certificate. <br>To define the outbound certificate use outbound inspection
         certificate API.
     type: bool
+  enable_sdwan:
+    description:
+      - SD-WAN blade enabled.
+      - Available from R82.20 JHF management version.
+    type: bool
+    version_added: "7.1.0"
   firewall:
     description:
       - Firewall blade enabled.
@@ -696,6 +702,83 @@ options:
         description:
           - Apply changes ignoring errors. You won't be able to publish such a changes. If ignore-warnings flag was omitted - warnings will also be ignored.
         type: bool
+      network_access_settings:
+        description:
+          - Advanced network configuration settings.
+          - Available from R82.20 JHF management version.
+        type: dict
+        version_added: "7.1.0"
+        suboptions:
+          assigned_circuits:
+            description:
+              - List of assigned circuit objects identified by name or UID.<br>Default value is 'All Circuits'.
+            type: list
+            elements: str
+          static_nat_ipv4_address:
+            description:
+              - Static NAT IPv4 address.
+            type: str
+          static_nat_ipv6_address:
+            description:
+              - Static NAT IPv6 address.
+            type: str
+          next_hop_mode:
+            description:
+              - Next hop selection method for IPv4 traffic.<br>When set to 'custom' custom-next-hop-ipv4-address must be configured.<br>Default value is auto.
+            type: str
+            choices: ['automatic', 'none', 'custom']
+          custom_next_hop_ipv4_address:
+            description:
+              - Custom next hop IPv4 address. Available only when next-hop-mode is 'custom'.
+            type: str
+          next_hop_mode_ipv6:
+            description:
+              - Next hop selection method for IPv6 traffic.<br>When set to 'custom' custom-next-hop-ipv6-address must be configured.<br>Default value is auto.
+            type: str
+            choices: ['automatic', 'none', 'custom']
+          custom_next_hop_ipv6_address:
+            description:
+              - Custom next hop IPv6 address. Available only when next-hop-mode-ipv6 is 'custom'.
+            type: str
+      sdwan_interface_settings:
+        description:
+          - SD-WAN interface configuration settings.
+          - Available from R82.20 JHF management version.
+        type: dict
+        version_added: "7.1.0"
+        suboptions:
+          download_bandwidth:
+            description:
+              - Download bandwidth in Mbps. Valid values are 1-1000000.
+            type: int
+          enable_download_bandwidth:
+            description:
+              - Enable download bandwidth limit.<br>Default value is false.
+            type: bool
+          enable_qos_download:
+            description:
+              - Enable QoS for download traffic.<br>Default value is false.
+            type: bool
+          enable_qos_upload:
+            description:
+              - Enable QoS for upload traffic.<br>Default value is false.
+            type: bool
+          enable_symmetric_return:
+            description:
+              - Enable symmetric return routing.<br>Default value is true.
+            type: bool
+          enable_upload_bandwidth:
+            description:
+              - Enable upload bandwidth limit.<br>Default value is false.
+            type: bool
+          upload_bandwidth:
+            description:
+              - Upload bandwidth in Mbps. Valid values are 1-1000000.
+            type: int
+          wan_link:
+            description:
+              - WAN link object identified by name or UID.
+            type: str
   ips:
     description:
       - Intrusion Prevention System blade enabled.
@@ -888,6 +971,72 @@ options:
     description:
       - Save logs locally on the gateway.
     type: bool
+  sdwan_settings:
+    description:
+      - Gateway SD-WAN Settings.
+      - Available from R82.20 JHF management version.
+    type: dict
+    version_added: "7.1.0"
+    suboptions:
+      dns_proxy_settings:
+        description:
+          - DNS Proxy settings.
+        type: dict
+        suboptions:
+          dns_ttl:
+            description:
+              - DNS TTL (seconds).
+            type: int
+          enabled:
+            description:
+              - Enable DNS Proxy.
+            type: bool
+      overlay_probing_settings:
+        description:
+          - SD-WAN Overlay Probing Settings.
+        type: dict
+        suboptions:
+          passive_overlay_probing:
+            description:
+              - Enables or disables passive probing for overlay tunnels. Monitors actual traffic passing through the tunnel to measure packet
+                loss without extra probe packets.
+            type: bool
+          on_demand_overlay_probing:
+            description:
+              - On-demand overlay probing settings for overlay tunnels.
+            type: dict
+            suboptions:
+              enabled:
+                description:
+                  - Enables or disables probing on demand for overlay tunnels.
+                type: bool
+              probe_when_idle:
+                description:
+                  - Determines whether probes should continue to be sent for idle tunnels.
+                type: bool
+              idle_probing_interval:
+                description:
+                  - Defines how often (in seconds) to collect performance metrics for tunnels marked as idle. Only relevant when
+                    probe-when-idle is enabled. Valid values are 180-3600.
+                type: int
+              consider_as_idle_after:
+                description:
+                  - Specifies the number of seconds the tunnel has no actual traffic before it is considered idle. Valid values are 40-3600.
+                type: int
+      additional_data:
+        description:
+          - Additional data as key-value pairs.
+        type: list
+        elements: dict
+        suboptions:
+          key:
+            description:
+              - Property key.
+            type: str
+          value:
+            description:
+              - Property value. Set to null or empty string to delete the key.
+            type: str
   send_alerts_to_server:
     description:
       - Server(s) to send alerts to.
@@ -1024,6 +1173,7 @@ def main():
         application_control=dict(type="bool"),
         content_awareness=dict(type="bool"),
         enable_https_inspection=dict(type="bool"),
+        enable_sdwan=dict(type="bool"),
         firewall=dict(type="bool"),
         firewall_settings=dict(
             type="dict",
@@ -1267,6 +1417,25 @@ def main():
                 ),
                 ignore_warnings=dict(type="bool"),
                 ignore_errors=dict(type="bool"),
+                network_access_settings=dict(type="dict", options=dict(
+                    assigned_circuits=dict(type="list", elements="str"),
+                    static_nat_ipv4_address=dict(type="str"),
+                    static_nat_ipv6_address=dict(type="str"),
+                    next_hop_mode=dict(type="str", choices=["automatic", "none", "custom"]),
+                    custom_next_hop_ipv4_address=dict(type="str"),
+                    next_hop_mode_ipv6=dict(type="str", choices=["automatic", "none", "custom"]),
+                    custom_next_hop_ipv6_address=dict(type="str")
+                )),
+                sdwan_interface_settings=dict(type="dict", options=dict(
+                    download_bandwidth=dict(type="int"),
+                    enable_download_bandwidth=dict(type="bool"),
+                    enable_qos_download=dict(type="bool"),
+                    enable_qos_upload=dict(type="bool"),
+                    enable_symmetric_return=dict(type="bool"),
+                    enable_upload_bandwidth=dict(type="bool"),
+                    upload_bandwidth=dict(type="int"),
+                    wan_link=dict(type="str")
+                )),
             ),
         ),
         ips=dict(type="bool"),
@@ -1360,6 +1529,25 @@ def main():
         one_time_password=dict(type="str", no_log=True),
         os_name=dict(type="str"),
         save_logs_locally=dict(type="bool"),
+        sdwan_settings=dict(type="dict", options=dict(
+            dns_proxy_settings=dict(type="dict", options=dict(
+                dns_ttl=dict(type="int"),
+                enabled=dict(type="bool")
+            )),
+            overlay_probing_settings=dict(type="dict", options=dict(
+                passive_overlay_probing=dict(type="bool"),
+                on_demand_overlay_probing=dict(type="dict", options=dict(
+                    enabled=dict(type="bool"),
+                    probe_when_idle=dict(type="bool"),
+                    idle_probing_interval=dict(type="int"),
+                    consider_as_idle_after=dict(type="int")
+                ))
+            )),
+            additional_data=dict(type="list", elements="dict", options=dict(
+                key=dict(type="str", no_log=False),
+                value=dict(type="str")
+            ))
+        )),
         send_alerts_to_server=dict(type="list", elements="str"),
         send_logs_to_backup_server=dict(type="list", elements="str"),
         send_logs_to_server=dict(type="list", elements="str"),

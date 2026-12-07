@@ -84,7 +84,9 @@ delete_params = [
     "to",
     "to-type",
     "policy-package",
-    "delete-scope"
+    "delete-scope",
+    "gateway",
+    "sdwan-nat"
 ]
 
 remove_from_set_payload = {
@@ -100,6 +102,7 @@ remove_from_set_payload = {
     "https-section": ["position"],
     "mobile-access-section": ["position"],
     "mobile-access-profile-section": ["position"],
+    "sdwan-section": ["position"],
 }
 
 remove_from_add_payload = {"lsm-cluster": ["name"]}
@@ -1239,6 +1242,8 @@ def get_relevant_show_rulebase_command(api_call_object):
         return 'show-mobile-access-rulebase'
     elif api_call_object == 'mobile-access-profile-rule':
         return 'show-mobile-access-profile-rulebase'
+    elif api_call_object == 'sdwan-rule':
+        return 'show-sdwan-rulebase'
 
 
 # returns the show rulebase payload with the relevant required identifiers params
@@ -1248,7 +1253,7 @@ def get_relevant_show_rulebase_identifier_payload(api_call_object, payload):
         show_rulebase_payload = {'package': payload['package']}
 
     # mobile-access-x apis don't have an identifier in show rulebase command
-    elif 'mobile-access' not in api_call_object:
+    elif 'mobile-access' not in api_call_object and api_call_object != 'sdwan-rule':
         show_rulebase_payload = {'name': payload['layer']}
 
     if api_call_object == 'threat-exception':
@@ -1446,13 +1451,15 @@ def api_call_for_rule(module, api_call_object):
 def call_is_plural(api_call_object, payload):
     if (
         (payload.get("name") is not None or payload.get("rule-number") is not None)
-        and ("nat" in api_call_object or "mobile-access" in api_call_object)
+        and ("nat" in api_call_object or "mobile-access" in api_call_object or "sdwan" in api_call_object)
     ):
         return False
     if ((payload.get("layer") is None and ("access" in api_call_object or "threat"
                                            in api_call_object or "https" in api_call_object))
         or
-            (payload.get("package") is not None and "nat" in api_call_object)):
+            (payload.get("package") is not None and "nat" in api_call_object)
+        or
+            "sdwan" in api_call_object):
         return True
     return False
 

@@ -4,6 +4,48 @@ Check_Point.Mgmt Release Notes
 
 .. contents:: Topics
 
+v7.1.0
+======
+
+Release Summary
+---------------
+
+This is release 7.1.0 of ``check_point.mgmt``, released on 2026-11-30.
+
+Major Changes
+-------------
+
+- New R82.20 JHF modules
+
+Minor Changes
+-------------
+
+- added new parameters 'enable_sdwan' and 'sdwan_settings' to 'cp_mgmt_simple_cluster' module.
+- added new parameters 'enable_sdwan' and 'sdwan_settings' to 'cp_mgmt_simple_gateway' module.
+- added new parameters 'member_override_network_access_settings' and 'override_network_access_settings' to the 'cluster_members' parameter of 'cp_mgmt_interface' module.
+- added new parameters 'member_override_network_access_settings' and 'override_network_access_settings' to the 'members.interfaces' parameter of 'cp_mgmt_simple_cluster' module.
+- added new parameters 'network_access_settings' and 'sdwan_interface_settings' to 'cp_mgmt_interface' module.
+- added new parameters 'network_access_settings' and 'sdwan_interface_settings' to the 'interfaces' parameter of 'cp_mgmt_simple_cluster' and 'cp_mgmt_simple_gateway' modules.
+
+New Modules
+-----------
+
+- check_point.mgmt.cp_mgmt_dscp_service_class - Manages dscp-service-class objects on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_dscp_service_class_facts - Get dscp-service-class objects facts on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_dscp_traffic_class_facts - Get dscp-traffic-class objects facts on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_layer_facts - Get sdwan-layer objects facts on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_nat - Manages sdwan-nat objects on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_nat_facts - Get sdwan-nat objects facts on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_nat_gateway_settings - Manages sdwan-nat-gateway-settings objects on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_nat_gateway_settings_facts - Get sdwan-nat-gateway-settings objects facts on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_qos - Manages sdwan-qos objects on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_qos_facts - Get sdwan-qos objects facts on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_rule - Manages sdwan-rule objects on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_rule_facts - Get sdwan-rule objects facts on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_sdwan_section - Manages sdwan-section objects on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_wan_link - Manages wan-link objects on Checkpoint over Web Services API
+- check_point.mgmt.cp_mgmt_wan_link_facts - Get wan-link objects facts on Checkpoint over Web Services API
+
 v7.0.1
 ======
 
